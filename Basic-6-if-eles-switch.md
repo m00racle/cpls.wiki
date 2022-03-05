@@ -228,23 +228,152 @@ However, it require a label is declared as reference to where it needs to jump t
 # If Else Switch Course Video
 Visit the source: [Trevor Payne Let's Learn C++ Basics](https://www.youtube.com/watch?v=-6ZkRmhL3QY)
 
-![if definition 1](./images/if_definition_1.png)
+## C++ if statement
+```c++
+int main() {
+```
+> linear style if is possible if the consequence is short so that one line code is enough to process it.
+```c++
+    if(1) cout << "ham"; // indentation is not required thus if(1) is valid as too if (1)
+    if (-1) cout << " Sandwich"; // but indentation is preferrable
+    if ('a') cout << " with" ;
+```
+non linear if syntax is clearer but still need the consequence is short enough to be written into one line:
+```c++
+    if (5 > 4)
+        cout << " lettuce";
+    if (5 >= 4)
+        cout << " tomatoes";
+    if (3 != 3) 
+        cout << " pickles";
+    if (3 == 3) 
+        cout << " on wheat";
+    if (3 && 3) 
+        cout << " with";
+    if (true) 
+        cout << " ham... " << endl;
+    
+    // if the consequence when if is true have more than one line use {} :
+    if (1) {
+        cout << " is so delicious";
+        cout << " and nutricious";
+        cout << ".";
+        int x = 5;
+    }
 
-![if definition 2](./images/if_definition_2.png)
-
-![if definition pass](./images/if_definition_pass.png)
+    // now what if I dont want to don't do anything when the if requirement is true:
+    if (9) 
+        ; // this is the same as pass in python
+    // or maybe if still in loop then we can use continue;
+    return 0;
+}
+```
+Here is the run result:
+```
+$ ./main.exe 
+ham Sandwich with lettuce tomatoes on wheat with ham... 
+ is so delicious and nutricious.
+```
 
 In this if statement we can pass the execution (like in Python pass syntax) but in this case we just put ; and does not put any command in the if consequence or else consequence body.
 
-![if else if else](./images/if_else_if.png)
+## C++ if. lese  and if else
+Take a look on the example it is pretty standard. Also use `{}` if the consequence of the conditional statement consisted of more than one lines of code.
+```c++
+int main() {
+    // linear style but newline
+    if (4 > 5) 
+        cout << "You'll never going to see this";
+    else 
+        cout << "here is the result you will see";
+    
+    // now let's use else if and then else in the end:
+    if (0)
+        cout << "nope";
+    else if (1) 
+        cout << "this is means 1";
+	else
+		cout << "well nothing";
+    return 0;
+}
+```
+```
+$ ./main.exe 
+here is the result you will seethis is means 1
+```
+## C++ Ternary Operator or Conditional Operator
+Same as many other programming language when it comes to if else statement, C++ also has ternary operator. The operator also combination of two most recognizable ternary operators `? and :`. Here is the formula form:
+> (boolean condition) ? (consequense if true) : (consequence if false)
+```c++
+int main() {
+    // ternary / conditional operator
+    cout << "example 1: conditounal print output: ";
+    5 > 4 ? cout << 'a' : cout << 'b';
+    cout << endl;
 
-![conditional operator](./images/conditional_operator.png)
+    // ternary operator is best used to assign value to certain condition.
+    // for example:
+    int a = 4;
+    int x = a > 5 ? 1 : 2;
+    cout << "value of x is : " << x << endl;
+    return 0;
+}
+```
+```
+$ ./main.exe 
+example 1: conditounal print output: a
+value of x is : 2
+```
+## C++ Switch
+`Switch` is used to substitute the if else statement when the options are too many thus using if and else if will not be practical. Here is the standard format:
+```c++
+switch (expression)
+    {
+    case /* constant-expression */:
+        /* code */
+        break;
+    
+    default:
+        break;
+    }
+```
 
-![switches definition](./images/switches.png)
+Here is the example:
+```c++
+int main() {
+    switch (1)
+    {
+    case 1:
+    case 2: 
+    // since switch(1) then it is qualify to case 1
+    // but since it does not have break statement it goes to case 2: 
 
-![switcher example](./images/switches_practical.png)
+        // both at 1 and at 2 will be printed since break comes after that!
+        // the same is happen when switch(2)
+        cout << "at 1" << endl;
+        cout << "at 2" << endl;
 
-![final challenge](./images/final_challenge_if_else_switch.png)
+        break; // break will pull out the pointer to the command after the switch body
+
+    case 3: // this will happen if switch(3)
+        cout << "at 3" << endl;
+        break;
+    default:
+        cout << "none" << endl;
+        break;
+    }
+}
+```
+```
+$ ./main.exe 
+at 1
+at 2
+```
+Charactesitic of Switches in C++:
+- Matches two equal values together
+- Only works wiht int and chars
+
+## Final Challenge
 
 ```c++
 //FINAL CHALLENGES
