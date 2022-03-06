@@ -69,15 +69,6 @@ In my case I planned to put this in my E:/Cpls/ drive to see how to include the 
 In order to use the newly setup libraries you need to set the path for the Visual Studio Code search for the current project.
 In order to do this you need to open Visual Studio Code setting:
 
-[setting VS Code](./images/fixing_include.png)
-
-The steps are seen in the slide. 
-> Remember that you want to try putting the libs inside the project folder but not included to git. Thus please also update the gitignore file.
-
-Then you need to copy the path to the "Additional Include Directory" entry:
-
-[finishing install](./images/finishing_install.png)
-
 > The directory is dependent on where you put the extracted libraries folders. Make sure you put it EXACTLY how the directory is set in the slide!! 
 
 Thus I will have: 
