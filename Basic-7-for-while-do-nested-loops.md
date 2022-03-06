@@ -101,44 +101,152 @@ Final warning: beware of the risk creating infinite loop! Always make sure to ha
 source: [Let's Learn C++ Basics: If, Else, Switch](https://www.youtube.com/watch?v=-6ZkRmhL3QY&list=PL82YdDfxhWsCyZLsg_kXhH8sy5ixQNras&index=6)
 
 There are For, While, Do, Nested loops.
-
-![loop in C++](./images/loops_in_Cpp.png)
+- Not used often in C++
+    - Often pattern is better option (since loop is such algorithmicly tend to be heavy fast)
+- [C++ core guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#main) suggest patterns over simple loops
 
 ## WHILE LOOP
-use while if unclear how many times the loop will persist.
-
-![While loop](./images/while_loop.png)
+Here is the basic form of while loop:
+```c++
+int main() {
+    while (/* condition */)
+    {
+        /* code */
+    }
+    
+}
+```
+- use while loop if unclear how many times looping or no clear loop variable.
+- curly braces are not necessary if looping consequence can be fitted by a single line of code.
 
 
 ## DO WHILE LOOP
-loop will be occur at least one since the checker is in the last after the code block.
-
-![do while loop](./images/do_while_loop.png)
+Here is the basic form of do-while loop:
+```c++
+int main() {
+    do
+    {
+        /* code */
+    } while (/* condition */);
+    
+    return 0;
+}
+```
+- This basically a while loop that no matter what the condition is, the consequence will be run at least once. 
+- this is because the condition checker `while` is run after the body code.
 
 
 ## FOR LOOPS
-this is loop executed in a limited number of times (specified in the code)
+Here is the basic form of `for loops` in C++:
+```c++
+int main() {
+    for (size_t i = 0; i < count; i++)
+    {
+        /* code */
+    }
+    
+    return 0;
+}
+```
+- for loop executes a limited number of times 
+- size_t = the type of variable i which in this case used as index of for loop most likely int.
+- i++ increment value of i by one.
+### Loop with Break
+Sometimes, it is usable to `break` from the loop if certain condition is met. Here is the example:
+```c++
+    int main() {
+    int i = 0;
+    cout << "print i from 0 to 10" << endl;
+    
+    for (;;) // see here no i is declared here thus unless any other condition in the consequence body it will loop infinitely
+    {
+        cout << i++ << ", "; // i++ means i is output first then incremented
 
-![for loop](./images/for_loop.png)
+        // here is the limit for the loop:
+        if (i > 10)
+            break; // this will get the pointer out or this loop and thus stop the loop.
+    }
+    cout << endl;
+    int k = 0;
+    cout << "print k from 1 to 11" << endl;
 
-![for loop in other form](./images/for_loop2.png)
+    for (;;) // see here no i is declared here thus unless any other condition in the consequence body it will loop infinitely
+    {
+        cout << ++k << ", "; // ++k means i is increment first then output
 
+        // here is the limit for the loop:
+        if (k > 10)
+            break; // this will get the pointer out or this loop and thus stop the loop.
+    }
+    cout << endl;
+    return 0;
+}
+```
+```
+$ ./main.exe 
+print i from 0 to 10
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+print k from 1 to 11
+1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+```
+### Loop with continue
+Another case if we want to skip one step in a number we use `continue`:
+```c++
+int main() {
+    cout << "print numbers from 0 to 10 but skip 5:" << endl;
+    for (int i = 0; i < 11; i++) // now we set the for limits and increments here 
+    {
+        if (i == 5) // this put in front of cout to detect if i is 5
+            continue; // if it is 5 it will skip the cout once but continue the next iteration
+
+        cout << i << ", "; // print numbers
+    }
+    cout << endl;    
+    return 0;
+}
+```
+```
+$ ./main.exe 
+print numbers from 0 to 10 but skip 5:
+0, 1, 2, 3, 4, 6, 7, 8, 9, 10,
+```
 
 ## NESTED LOOPS
 
-Here is nested loop
+This is simply a nested loop both for, while, or do-while.
+```c++
+int main() {
+    cout << "print tens and once but using nested loop:"<< endl;
+    for (int tens=0; tens < 30; tens += 10) {
+        cout << "TENS IS AT:" << tens << ", ";
 
-![nested loop](./images/nested_loop.png)
+        // this is the nested loop:
+        for (int ones = 0; ones < 10; ones++)
+            cout << tens + ones << ", ";
+    }
+    cout << endl;
+    return 0;
+}
+```
+Run:
+```
+$ ./main.exe 
+print tens and once but using nested loop:
+TENS IS AT:0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, TENS IS AT:10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, TENS IS AT:20, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+```
 
 ## Final Notes
 Pay attention to these final notes about nested if. 
 Also about another type of flow control which is Goto and why it is not recommended to use. 
-
-![final notes](./images/final_notes_loop.png)
+- You can also next `if`, `else` and `switch` statements
+- `goto` acts similar to loops BUT 
+    - it is confusing to read as code
+    - not user friendly
+    - SHOULD BE AVOIDED 
 
 ## FINAL CHALLENGE
 
-![final challenge](./images/final_challenges_loop.png)
+[final challenge](./images/final_challenges_loop.png)
 
 ```c++
 // final challenge:
