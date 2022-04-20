@@ -364,3 +364,124 @@ Jerry's x variable: 5
 1. Create a class called 'Unicorn_Spottings' with a single private int called count. Then create three public functions called 'get_Count', 'add_Spottings' and 'remove_Spottings'. Return types and parameters should be appropriate. Create a pointer to a class instance and test/output each function result.
 
 [Answer in GitHub repo](https://github.com/m00racle/cpls/commit/e50372f785fe154043e7d488ff3b77a7d6f356f0#diff-718fefa8649e6b94b8283813c71efe66e4cba4052e2140a9f5460a6551e23302)
+
+### Hackerrank Challenges (Class)
+We can store details related to a student in a class consisting of his age (int), first_name (string), last_name (string) and standard (int).
+
+You have to create a class, named Student, representing the student's details, as mentioned above, and store the data of a student. Create setter and getter functions for each element; that is, the class should at least have following functions:
+
+* get_age, set_age
+* get_first_name, set_first_name
+* get_last_name, set_last_name
+* get_standard, set_standard
+
+Also, you have to create another method to_string() which returns the string consisting of the above elements, separated by a comma(,). You can refer to stringstream for this. This time the main point here is the stringstream class which part of the <sstream> header.
+```c++
+#include <iostream>
+#include <sstream>
+//sstream is the header that contains the stringstream class
+using namespace std;
+
+/*
+Enter code for class Student here.
+Read statement for specification.
+*/
+class Student {
+    private:
+        int age;
+        // create stringstream <sstream> instance called ss_age
+        // this later on will be used to convert age as int to string
+        stringstream ss_age;
+        
+        string first_name;
+        string last_name;
+        
+        int standard;
+        //crete stringstream <sstream> instace called ss_standard
+        // this later will be used to convert standard as int to string.
+        stringstream ss_standard;
+    public:
+        //getter
+        int get_age() {
+            //remember C++ does not have self.
+            return age;
+        }
+        
+        string get_first_name() {
+            return first_name;
+        }
+        
+        string get_last_name() {
+            return last_name;
+        }
+        
+        int get_standard() {
+            return standard;
+        }
+        
+        //setter
+        void set_age(int input_age) {
+            age = input_age;
+        }
+        
+        void set_first_name(string input_first_name) {
+            first_name = input_first_name;
+        }
+        
+        void set_last_name(string input_last_name) {
+            last_name = input_last_name;
+        }
+        
+        void set_standard(int input_standard) {
+            standard = input_standard;
+        }
+        
+        // to string
+        string to_string() {
+            // this is where stringstream <sstream> come into useful
+            ss_age << age;
+            ss_standard << standard;
+            
+            //sstream.str() function from stringstream class will return string version of the 
+            // content of sstream instance
+            // thus ss_age.str() will return the value of student.age but in string format not int!
+            // same goes with ss_standard.str()
+            return ss_age.str() + "," + first_name + "," + last_name + "," + ss_standard.str();
+        }
+};
+
+int main() {
+    int age, standard;
+    string first_name, last_name;
+    
+    cin >> age >> first_name >> last_name >> standard;
+    
+    Student st;
+    st.set_age(age);
+    st.set_standard(standard);
+    st.set_first_name(first_name);
+    st.set_last_name(last_name);
+    
+    cout << st.get_age() << "\n";
+    cout << st.get_last_name() << ", " << st.get_first_name() << "\n";
+    cout << st.get_standard() << "\n";
+    cout << "\n";
+    cout << st.to_string();
+    
+    return 0;
+}
+```
+Note all notes especially related to stringstream or sstream. This is part of a method on C++ to make other types of object into string. But it is a bit tricky. NOTE: once you store an object into an instance of stringstream the variable will stay unless you declare stringstream.str(""). 
+```
+Input (stdin)
+    15
+    john
+    carmack
+    10
+
+Your Output (stdout)
+    15
+    carmack, john
+    10
+    15,john,carmack,10
+```
