@@ -376,102 +376,12 @@ You have to create a class, named Student, representing the student's details, a
 * get_standard, set_standard
 
 Also, you have to create another method to_string() which returns the string consisting of the above elements, separated by a comma(,). You can refer to stringstream for this. This time the main point here is the stringstream class which part of the <sstream> header.
-```c++
-#include <iostream>
-#include <sstream>
-//sstream is the header that contains the stringstream class
-using namespace std;
 
-/*
-Enter code for class Student here.
-Read statement for specification.
-*/
-class Student {
-    private:
-        int age;
-        // create stringstream <sstream> instance called ss_age
-        // this later on will be used to convert age as int to string
-        stringstream ss_age;
-        
-        string first_name;
-        string last_name;
-        
-        int standard;
-        //crete stringstream <sstream> instace called ss_standard
-        // this later will be used to convert standard as int to string.
-        stringstream ss_standard;
-    public:
-        //getter
-        int get_age() {
-            //remember C++ does not have self.
-            return age;
-        }
-        
-        string get_first_name() {
-            return first_name;
-        }
-        
-        string get_last_name() {
-            return last_name;
-        }
-        
-        int get_standard() {
-            return standard;
-        }
-        
-        //setter
-        void set_age(int input_age) {
-            age = input_age;
-        }
-        
-        void set_first_name(string input_first_name) {
-            first_name = input_first_name;
-        }
-        
-        void set_last_name(string input_last_name) {
-            last_name = input_last_name;
-        }
-        
-        void set_standard(int input_standard) {
-            standard = input_standard;
-        }
-        
-        // to string
-        string to_string() {
-            // this is where stringstream <sstream> come into useful
-            ss_age << age;
-            ss_standard << standard;
-            
-            //sstream.str() function from stringstream class will return string version of the 
-            // content of sstream instance
-            // thus ss_age.str() will return the value of student.age but in string format not int!
-            // same goes with ss_standard.str()
-            return ss_age.str() + "," + first_name + "," + last_name + "," + ss_standard.str();
-        }
-};
+HERE IS THE COMMIT TO THE CHALLENGE: [basics/basic-13/source/hackerranktestclass.cpp](https://github.com/m00racle/cpls/commit/75a14e6e36b8e1e1d1a38f9625dc1deee2521321?diff=unified) click show files in this GitHub Page for a clearer view of the file.
 
-int main() {
-    int age, standard;
-    string first_name, last_name;
-    
-    cin >> age >> first_name >> last_name >> standard;
-    
-    Student st;
-    st.set_age(age);
-    st.set_standard(standard);
-    st.set_first_name(first_name);
-    st.set_last_name(last_name);
-    
-    cout << st.get_age() << "\n";
-    cout << st.get_last_name() << ", " << st.get_first_name() << "\n";
-    cout << st.get_standard() << "\n";
-    cout << "\n";
-    cout << st.to_string();
-    
-    return 0;
-}
-```
-Note all notes especially related to stringstream or sstream. This is part of a method on C++ to make other types of object into string. But it is a bit tricky. NOTE: once you store an object into an instance of stringstream the variable will stay unless you declare stringstream.str(""). 
+NOTE: all notes in [basics/basic-13/source/hackerranktestclass.cpp](https://github.com/m00racle/cpls/commit/75a14e6e36b8e1e1d1a38f9625dc1deee2521321?diff=unified) are related to stringstream or sstream. This is part of a method on C++ to make other types of object into string. But it is a bit tricky. NOTE: once you store an object into an instance of stringstream the variable will stay unless you declare stringstream.str(""). 
+
+TEST THE ANSWER:
 ```
 Input (stdin)
     15
