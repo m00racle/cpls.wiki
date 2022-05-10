@@ -7,17 +7,28 @@
 
 here is the practical example of the code:
 ```c++
+/* 
+    INTERMEDIATE - 15: CLASS -- DESTRUCTOR
+    Destructors handle how a class is destroyed. 
+    It has similar properties as constructor but with ` (tilda) operator in front of the name.
+    same as constructor: same name as the class, return nothing,
+    BUT unlike constructor, destructor DOES NOT TAKE ANY PARAMETER!!!   
+ */
 #include <iostream>
 #include <string>
 
 class RipTire {
     
     public:
-        // make the constructor:
-        RipTire() {
-            std::cout << "This will be ripped" << std::endl;
+        // constructor is just a function with the same name as the class
+        // constructor is always public and have nothing to return
+        // constructor will be automatically called when class is instantiated
+        RipTire()
+        {
+            std::cout << "Fire in the Hole" << std::endl;
         }
-        // make the destructor:
+        // destructor is all what a constructor is about but with '~' tilda in front of it
+        // destructor will be called in the end of the class lifecycle.
         ~RipTire() noexcept { // <- noexcept is to ensure that destructor never failed
             // NOTE destructor begin with ~
             std::cout << "BOOOM!" << std::endl;
