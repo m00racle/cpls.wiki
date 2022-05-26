@@ -311,3 +311,83 @@ autoBase print: inside Base class
 autoDerived print: inside Derived class
 ```
 NOTE: be careful with type in C++ always double check for it. Python may offers more flexible when assigning varible since it is dynamically typed language. However, being statically typed language, C++, has betteer memory allocation and safety protocol. However, auto is a good added feature in C++ if we just want to add reference to existing class instantiation. Using auto typed naming on pointer class instantiation is more not recommended. 
+
+## ADD: POLYMORPHISM WITH CLASS STATIC MEMBER FUNCTION
+Okay, this is the solution for prior problems when I want to have two kinds of functions with the same name but using different parameters, then I want to override one or both in a sub class. 
+
+Thus I created two classes: MyBase class and its subtype MyDerived class. Both of these classes does not have constructor since my target it to override and implement polymorphism in max level. Both of these classes will have two methods: Print() and Print(string s). Both having the same name Print but with different parameter. Print() will print indication from where this function is called (base or derived class). Meanwhile Print(string s) function will print what is passed as string s argument.
+
+This is the code for the class:
+```c++
+class MyBase {
+private:
+
+public:
+    void Print() {
+        cout << "inside Base class" << endl;
+    }
+
+    static void Print(string s) {
+        cout << "string said: " << s << endl;
+    }
+};
+
+class MyDerived {
+    private:
+
+public:
+    void Print() {
+        cout << "inside Derived class" << endl;
+    }
+
+    void Print(string s) {
+        MyBase::Print(s);
+    }
+};
+```
+Here is the main() 
+```c++
+int main() {
+    // instantiate both base and derived class 
+    MyBase base;
+    MyDerived derived;
+    // test the polymorphism of each Print() method
+    cout << "MyBase print method: ";
+    base.Print();
+    base.Print("this is from base");
+    cout << "MyDerived print method: ";
+    derived.Print();
+    derived.Print("this is from derived");
+
+    return 0;
+}
+```
+the run test result:
+```
+$ ./main
+MyBase print method: inside Base class
+string said: this is from base
+MyDerived print method: inside Derived class
+string said: this is from derived
+```
+Okay let's begin with this simple arrangement first. The most notable feature here is the :
+```c++
+static void Print(string s) {
+        cout << "string said: " << s << endl;
+    }
+```
+in the MyBase class, Meanwhile when I override it inside the MyDerived class it only contains:
+```c++
+void Print(string s) {
+        MyBase::Print(s);
+    }
+```
+The static is needed because I want to call the superclass' (MyBase) member function Print(string s) without having to instantiate the MyBase type object inside my MyDerived class, which is considered as bad practice. Thus I need a static function which means a member function of a class that can be accessed directly without having to instantiate MyBase object such as:
+```c++
+MyBase base;
+```
+Here is some information from [Mr. Codehunter website](https://mrcodehunter.com/a-nonstatic-member-reference-error/):
+
+Why Static function require to call using scope resolution(::) ?
+
+For static function we need to call function by ClassName::Function, because static function is not attached to particular object. So they does not contain this pointer (*this). Static member functions can directly access to any of other static members variables or functions , but it can not access other non-static members. This is because all non-static functions are attached with object of class so we will require to call it using object.Func.
