@@ -190,6 +190,8 @@ The answer to this is available in the next session in the course.
 It is the backbone for prototyping and the main feature of interface. In this session we focus more on what is called `Pure Virtualization` which designate the main purpose on having a `virtual function` in the first place. An empty function which should be implemented as part of inheritance requirements.
 
 NOTE: in this part we will also put the best practice of putting `virtual` keyword onto the overriding sub class member function. Remember this is not mandatory but still recommended to remind the developers that the function overriding super class member function with the same name.
+
+This part is the base for the [GitHub Commit on Intermediate 18: Virtual](https://github.com/m00racle/cpls/commit/03752536645dfc78b9d072f2fe35c32a95045a4d)
 ```c++
 #include <iostream>
 #include <string>
