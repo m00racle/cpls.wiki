@@ -265,3 +265,80 @@ inside derived
 The result will all refer to the MyDerived class member print function results. 
 
 NOTE: take a good look all comments in the code since this is starting point of understanding another main feature of Object Oriented Programming, interface.
+
+## HACKERANK CHALLENGE: VIRTUAL
+The main objective in this challenge is to create several instances of Proffessor and Student classes. Both classes inherit the Person class. Inside each class it must contain two function (at least) getdata and putdata which is the virtual class from Person to be overriden in each inherited class.
+
+The main challenge is not making virtual function in the class but rather one more challenge to make unique id for each Professor different from id for each Student and both auto increment each time I instantiate any of those classes.
+
+```c++
+#include <cmath>
+#include <cstdio>
+#include <vector>
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+// create 3 classes: Person, Professor, Student
+class Person {
+    public:
+        string name;
+        int age;
+        
+        virtual void getdata() = 0;
+        virtual void putdata() = 0;
+};
+class Professor : public Person {
+    public:
+        int publications;
+        int cur_id;
+        static int counter;
+        Professor()  {
+            cur_id = ++counter;
+        }
+        virtual void getdata() {
+            cin >> name >> age >> publications;
+        };
+        virtual void putdata() {
+            cout << name << ' ' << age << ' ' << publications << ' ' << cur_id << endl;
+        };
+};
+// here is the Professor::counter is defined (REMEMBER THIS NEXT TIME YOU WANT TO MAKE STATIC VARIABLE)
+int Professor::counter = 0;
+
+class Student : public Person {
+    public:
+        int marks[6];
+        int cur_id;
+        static int counter;
+        
+        Student() {
+            cur_id = ++counter;
+        }
+        
+        int sum_marks(int mark_in[]) {
+            int sum = 0;
+            for (int i = 0; i < 6; i++) {
+                sum += mark_in[i];
+            }
+            
+            return sum;
+        }
+        
+        virtual void getdata() {
+            cin >> name >> age >> marks[0] >> marks[1] >> marks[2] >> marks [3] >> marks [4] >> marks[5];
+        };
+        virtual void putdata() {
+            cout << name << ' ' << age << ' ' << sum_marks(marks) << ' ' << cur_id << endl;
+        };
+};
+// here the Student::counter is defined: This is only for the static variables
+int Student::counter = 0;
+
+int main() {
+    return 0;
+}
+```
+The main hinderance when I solve this challenge is using static variable. I need to make additional static int variable called counter for each Professor and Student classes. This is because when I use the `cur_id` as the static variable I forgot static variable cannot be changed thus each time I instantiate Professor or Student the `cur_id` will all incremented for all instance rather one `cur_id` for each. On other word this cur_id will show the same number as it is declared as static on all Professor and Student instances.
+
+That is why I must create new static int variable called counter for Professor and Student classes each. This `Professor::counter` and `Student::counter` are the one incremented and assigned to cur_id for each instance of each class.
