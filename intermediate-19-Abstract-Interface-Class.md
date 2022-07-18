@@ -14,6 +14,7 @@ This is because when Derived class is made Abstract class it also inherit the pu
 
 QUESTION: If I make another class say BaseDerived and it was subclass of Base not the Derived class, thus do the BaseDerived must also implements pure virtual function from Derived class? The most logical answer is no, since BaseDerived inherit only the Base class functions. Thus it only need to implement the Base class pure virtual function(s).
 
+### Here is source code 1:
 ```c++
 #include <iostream>
 #include <string>
@@ -53,3 +54,103 @@ I <3 C++
 */
 ```
 Now what happen if I modify the MyDerived class to be MyDerivedAbstract which doesn't include implementation of pure virutal function print()? Instead to make it more challenging I will add another pure virtual function inside MyDerivedAbstract class to prove does the BaseAbstract inherit or not.
+### Source Code 2:
+```c++
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class MyAbstractClass {
+    // as you can see there are no explicit keyword to denotes the MyAbstractClass is 
+    // an Abstract class. 
+    public:
+        virtual void print() = 0; //<-- it is this pure virtual function 
+        // that makes this class an Abstract class.
+};
+
+class MyDerivedAbstract : public MyAbstractClass {
+    private:
+        string msg;
+    public:
+        // Now since the MyDerived class does not implement virtual void print() function
+        // This Class is automatically becoming abstract class
+        virtual void print2() = 0;
+
+        // NOTE: This is important, Abstract class can have non pure virtual function
+        // As long as it's at least has one pure virtual function it will be an Abstract Class
+        // Later on this is the difference to the INTERFACE definition.
+        string setMsg() {
+            msg = "Welcome to the Derived Abstract";
+            return msg;
+        }
+};
+
+// Now I want to try to implement MyAbstractClass directly compared to MyDerviedAbstact implementation
+// Start with MyAbstractClass implementation:
+class MyAbstractImpkementation : public MyAbstractClass {
+    public:
+        virtual void print() {
+            cout << "This is MyAbstractImplementation" << endl;
+        }
+};
+
+// Now implement the MyDerivedAbstract:
+class MyDerivedImplementation : public MyDerivedAbstract {
+    public:
+        virtual void print() {
+            cout << "This is MyDerivedImplementation" << endl;
+        }
+
+        virtual void print2() {
+            cout << setMsg() << endl;
+        }
+};
+
+//let's test run this:
+int main() {
+    // I can't directly instantiate MyAbstractClass 
+    // MyAbstractClass a; <-- this command will create an error. 
+
+    // MyDerivedAbstract d; <-- This will not do now since MyDerivedAbstract is Abstract class
+    // d.print(); <-- thus it can't be instantiated
+
+    // now let's try to instantiate the MyAbstractImplementation class
+    MyAbstractImpkementation AImp;
+    AImp.print();
+
+    // Now instantiate MyDerivedImplementation class
+    MyDerivedImplementation DImp;
+    DImp.print2();
+    DImp.print();
+    return 0;
+}
+
+/* RESULT: 
+$ ./main
+This is MyAbstractImplementation
+Welcome to the Derived Abstract 
+This is MyDerivedImplementation 
+*/
+```
+
+## Interface Class
+Again, unlike JAVA, C++ does not declare interface with special keyword. Just like Abstract Class it is defined more by characteristics of its class member.
+* Abstract class with NO member variables and ONLY PURE VIRTUAL FUNCTION(S)
+* C++ CORE GUIDELINES I.25 said "Prefer abstract classes as interface (compared) to class hierarchies
+
+Looking at Source Code 2 above we can say that MyAbstractClass is not just an abstract class BUT also an INTERFACE. This is because it's only consist of pure virtual function. NOTE: INTERACE can have more than one pure virtual functions but can't have even one NON-PURE Virtual Function.
+### Split of Source Code 2:
+```c++
+class MyAbstractClass {
+    // as you can see there are no explicit keyword to denotes the MyAbstractClass is 
+    // an Abstract class. 
+    public:
+        virtual void print() = 0; //<-- it is this pure virtual function 
+        // that makes this class an Abstract class.
+        // BUT Since this ABSTRACT CLASS only have PURE VIRTUAL function in it
+        // This is also considered as INTERFACE by C++ standard.
+};
+```
+To differentiate more from JAVA, C++ does not limit the number of Abstract Classes implemented to derived class. In JAVA you can only implement or in JAVA terms inherit ONE Abstract class. Only in terms of interface JAVA and C++ does not have limit on the amount it can be implemented in the derived class. 
+<!-- TODO: Proof you can inherid more than one abstract class. -->
