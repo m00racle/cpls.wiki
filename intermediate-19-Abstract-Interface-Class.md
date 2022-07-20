@@ -154,3 +154,105 @@ class MyAbstractClass {
 ```
 To differentiate more from JAVA, C++ does not limit the number of Abstract Classes implemented to derived class. In JAVA you can only implement or in JAVA terms inherit ONE Abstract class. Only in terms of interface JAVA and C++ does not have limit on the amount it can be implemented in the derived class. 
 <!-- TODO: Proof you can inherid more than one abstract class. -->
+
+## Using Multiple Abstract Classes
+Unlike JAVA, C++ class can implement multiple Abstract Classes. I will only prove this since multiple implementation for INTERFACEs will be automatically proven for both JAVA and C++.
+### Source Code 3:
+```c++
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+/*  
+    this is proof that C++ enable the implementation of 
+    multiple Abstract Classes
+*/
+
+// let's make abtract class called Avian:
+class Avian {
+    public:
+        virtual void wing_move() = 0;
+        virtual int running_speed() = 0;
+        void status() {
+            cout << "I am avian" << endl;
+        }
+};
+
+// let's create another abstract class Flyable:
+class Flyable {
+    public:
+        virtual int fly_speed()=0;
+        void fly_status() {
+            cout << "I can fly" << endl;
+        }
+};
+
+// let's make a class that only implement one abstract class: Chiken:
+class Chicken : public Avian {
+    public:
+        virtual void wing_move() {
+            cout << "I want to assert dominance" << endl;
+        }
+        virtual int running_speed() {
+            return 8;
+        }
+        // status member function does not need to be re implemented (overloaded)
+        // I can just use the default status function from Avian Class
+};
+
+// let's make a class that implement multiple abstract classes: Dove:
+class Dove : public Avian, public Flyable { // <- WARNING: make sure public keyword for each abstract class!
+    public:
+        virtual void wing_move() {
+            cout << "I need to move the air to fly" << endl;
+        }
+        virtual int running_speed() {
+            return 5;
+        }
+        virtual int fly_speed() {
+            return 20;
+        }
+        // other member function will use the default in the abstract classes
+        // statur and fly_status
+};
+
+int main() {
+    // instatiate chicken
+    Chicken chick;
+    cout << "What is a chicken?";
+    chick.status();
+    cout << "chicken move its wing for:";
+    chick.wing_move();
+    cout << "chicken runnng speed: " << chick.running_speed() << endl;
+
+    // instantitate Dove
+    Dove dove;
+    cout << "what is a Dove? ";
+    dove.status();
+    cout << "can dove fly? ";
+    dove.fly_status();
+    cout << "dove move its wing for: ";
+    dove.wing_move();
+    cout << "dove running speed: " << dove.running_speed() << endl;
+    cout << "dove flying speed: " << dove.fly_speed() << endl;
+    return 0;
+}
+
+/*
+$ ./main2
+What is a chicken?I am avian
+chicken move its wing for:I want to assert dominance
+chicken runnng speed: 8
+what is a Dove? I am avian
+can dove fly? I can fly
+dove move its wing for: I need to move the air to fly
+dove running speed: 5
+dove flying speed: 20
+*/
+```
+From source code 3 above we learn that C++ allows implementation of more than one abstract classes. The main WARNING here is don't forget to declare public for each abstract class seperated by comma(s) unlike in JAVA than only need to declare one in one line: 
+```c++
+class Dove : public Avian, public Flyable { // <- WARNING: make sure public keyword for each abstract class!
+```
+In this case class Dove implement two abstract classes (Avian and Flyable). This means if Avian and Flyable are interfaces the same principle applies.
