@@ -256,3 +256,135 @@ From source code 3 above we learn that C++ allows implementation of more than on
 class Dove : public Avian, public Flyable { // <- WARNING: make sure public keyword for each abstract class!
 ```
 In this case class Dove implement two abstract classes (Avian and Flyable). This means if Avian and Flyable are interfaces the same principle applies.
+
+## Virtual Class
+Explaining the objective of having `virtual class` is quite often complicated. However the first problem to be addressed is `virtual class` is DIFFERENT from `abstract class`. This confusion stem from the use of the keyword `virtual` in each case. However, the way the keyword was used denotes their difference immediately.
+
+The main difference is `abstract class` happens when inside the class there are at least one class member function is a pure virtual function.
+
+Meanwhile to make `virtual class` you need to add virtual in front of derived class of that `virtual class`. Remember `virtual` keyword is not put in front of base class declaration BUT put in front of base class declaration of the derived classes. 
+
+So when we use VIRTUAL CLASS:
+- when the base class is inherited multiple times, add `virtual` keyword in front of to prevent multiple instantiation.
+
+This is a bit hard to understand, thus let's see example when we don't use `virtual` keyword: 
+### Source Code 4:
+```c++
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Animal {
+    public:
+        Animal() {
+            cout << "instantiating Animal class" << endl;
+        }
+};
+
+// now let's make 2 other classes which inherit the Animal class
+class BiphedAnimal : public Animal {
+    public:
+        BiphedAnimal(){
+            cout << "instantiating biphed class" << endl;
+        }
+};
+
+class Tentacle : public Animal {
+    public:
+        Tentacle() {
+            cout << "instantiating tentacle class" << endl;
+        }
+};
+
+// now let's create a class that inherit both classes that inherit from Animal:
+class Cthulu : public BiphedAnimal, public Tentacle {
+    public:
+        Cthulu() {
+            cout << "instantiating Cthulu" << endl;
+        }
+};
+
+// let's test it out:
+int main() {
+    // instantiate Cthulu:
+    Cthulu cthu;
+    return 0;
+}
+
+/* RESULT: 
+$ ./main
+instantiating Animal class  
+instantiating biphed class  
+instantiating Animal class  
+instantiating tentacle class
+instantiating Cthulu      
+*/
+```
+Okay let's analyze the run result:
+1. When the Cthulu class is instatiated it called tentacle class
+1. Then tentacle class called Animal Class
+1. Then Cthulu class call BiphedAnimal class
+1. Then BipedAnimal call Animal class
+
+The main point here is the `Animal class` is instantiated twice in the process. This is a waste of resources and time and not a BEST PRACTICE.
+
+Here is to do this better:
+### Source 5:
+```c++
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Animal {
+    public:
+        Animal() {
+            cout << "instantiating Animal class" << endl;
+        }
+};
+
+// now let's make 2 other classes which inherit the Animal class
+class BiphedAnimal : virtual public Animal { // <- notice I put virtual keyword this time
+    public:
+        BiphedAnimal(){
+            cout << "instantiating biphed class" << endl;
+        }
+};
+
+class Tentacle : virtual public Animal { // <- notice I put virtual keyword this time
+    public:
+        Tentacle() {
+            cout << "instantiating tentacle class" << endl;
+        }
+};
+
+// now let's create a class that inherit both classes that inherit from Animal:
+class Cthulu : public BiphedAnimal, public Tentacle {
+    public:
+        Cthulu() {
+            cout << "instantiating Cthulu" << endl;
+        }
+};
+
+// let's test it out:
+int main() {
+    Cthulu cthu;
+    return 0;
+}
+
+/* RESULT: 
+$ ./main
+instantiating Animal class  
+instantiating biphed class  
+instantiating tentacle class
+instantiating Cthulu   
+*/
+```
+Now the main difference here is the `Animal Class` is onlu instantiated once although Cthulu class call BiphedAnimal and Tentacle classes one time each. This is becaus I put `virtual` keyword on the base class declaration in each of derived class:
+```c++
+class BiphedAnimal : virtual public Animal { 
+
+class Tentacle : virtual public Animal { 
+```
+This one single keyword makes the difference in the world.
