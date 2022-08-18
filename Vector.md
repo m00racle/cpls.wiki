@@ -209,3 +209,4 @@ after print_mod: 0x2df8b0f27f0 100 0x2df8b0f27f4 100 0x2df8b0f27f8 100 0x2df8b0f
 ```
 Both the print out from print mod and the original third vector shown in after print mod have additional element of 300 in the back of their vector. Moreoever, both print out have exactly the same addresses as pointers for each element. Meaning this is passing the third vector for argument as reference. 
 
+NOTE: the addresses in all vectors both copy and referenced incremented by 4 bytes signifies that int size per object takes 4 bytes in memory size.
