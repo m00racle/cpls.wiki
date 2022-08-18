@@ -105,3 +105,107 @@ Meanwhile, in the bottom result I can say which address the pointer referred to 
 
 Thus it will be a best practice when using for loop iterator to use the pointer variable as referenced operator `int& i : third` to ensure we can access the pointer for each value.
 
+## Passing Vector as Function Argument
+As vector is also a data type then it can be used as argument to fill the function parameter. However, just like any other data type in C++ there are two ways to put vector as argument:
+1. argument as copy of the original vector
+1. argument as reference to original vector
+
+In this part I will show the difference and the effect of each choice to the original vector. First we need to see this code:
+```c++
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+void print_copy(vector<int> feed) {
+    feed.push_back(200);
+    cout << "print copy: ";
+    for (int& i : feed) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+    cout << "\n";
+}
+
+void print_mod(vector<int>& feed) {
+    feed.push_back(300);
+    cout << "print mod: ";
+    for (int& i : feed) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+    cout << "\n";
+}
+
+int main() {
+    vector<int> first; // <- empty vector designated for ints
+    vector<int> second (4,100); // <- four ints with value 100 each fill constructor
+    vector<int> third (second.begin(), second.end()); // <- iterate through second, range constructor
+    vector<int> fourth (third); //<- copy the third vector, copy constructor.
+
+    // the iterator constructor can also be used to construct from arrays:
+    int arrInts[] = {17,19,23};
+    vector<int> fifth (arrInts, arrInts + sizeof(arrInts) / sizeof(int));
+    
+    // iterator
+    cout << "the content of third: " << "\n";
+
+    print_copy(third);
+    cout << "after print copy: ";
+    for (int& i : third) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+    
+    cout << "\n";
+
+    print_mod(third);
+    cout << "after print_mod: ";
+    for (int& i : third) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+
+    cout << "\n";
+
+    return 0;
+}
+
+/* output:
+$ ./main.exe 
+the content of third:
+print copy: 0x2df8b0f2810 100 0x2df8b0f2814 100 0x2df8b0f2818 100 0x2df8b0f281c 100 0x2df8b0f2820 200      
+after print copy: 0x2df8b0f2760 100 0x2df8b0f2764 100 0x2df8b0f2768 100 0x2df8b0f276c 100
+print mod: 0x2df8b0f27f0 100 0x2df8b0f27f4 100 0x2df8b0f27f8 100 0x2df8b0f27fc 100 0x2df8b0f2800 300      
+after print_mod: 0x2df8b0f27f0 100 0x2df8b0f27f4 100 0x2df8b0f27f8 100 0x2df8b0f27fc 100 0x2df8b0f2800 300 
+ */
+```
+Let's analyze the code first. I make two function the first one is `print_copy`:
+```c++
+void print_copy(vector<int> feed) {
+    feed.push_back(200);
+    cout << "print copy: ";
+    for (int& i : feed) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+    cout << "\n";
+}
+```
+When I call this function it will add element of int in the last of feed vector. If we use this function and pass third vector as argument, it will copy the third vector and put it as feed vector. Thus whatever we do to the feed vector in this function will not affect the original third vector as this result shown:
+```c++
+the content of third:
+print copy: 0x2df8b0f2810 100 0x2df8b0f2814 100 0x2df8b0f2818 100 0x2df8b0f281c 100 0x2df8b0f2820 200      
+after print copy: 0x2df8b0f2760 100 0x2df8b0f2764 100 0x2df8b0f2768 100 0x2df8b0f276c 100
+```
+The printed out from print copy and the original third vector after print copy have different addresses as pointers. Moreover, the print copy print out have additional element value 200 while the original third vector not.
+
+The next function is `print_mod` which uses vector reference as parameter. Inside this function the feed vector will be modified by adding one element with value 300 in the back of the feed vector.
+
+Since I pass thrid vector as argument to this function it will take the reference and NOT COPY of the third vector. Whatever we do to feed vector inside this function will affect the original third vector. Seen here in this result:
+```c++
+print mod: 0x2df8b0f27f0 100 0x2df8b0f27f4 100 0x2df8b0f27f8 100 0x2df8b0f27fc 100 0x2df8b0f2800 300      
+after print_mod: 0x2df8b0f27f0 100 0x2df8b0f27f4 100 0x2df8b0f27f8 100 0x2df8b0f27fc 100 0x2df8b0f2800 300 
+```
+Both the print out from print mod and the original third vector shown in after print mod have additional element of 300 in the back of their vector. Moreoever, both print out have exactly the same addresses as pointers for each element. Meaning this is passing the third vector for argument as reference. 
+
