@@ -63,3 +63,45 @@ the content of third: 100 100 100 100
  */
 ```
 Note: Be careful when using iterator as reference to copy. In the array sizeof it is a bit complicated. The size is the number of element * the size memory takes or 1 int (4 bytes) that is why for an array with 3 integers as elements have size of 12 instead of 3. This is because the size of array is the number of element (3) times the size of one int (4) = 12.
+
+## The Perk of Vector Iteration
+There are many method on how to iterate through the vector's element. According to the [cpp reference on vector constructor](https://cplusplus.com/reference/vector/vector/vector/), the use iterator type of a method class:
+```c++
+for (vector<int>::iterator it = third.begin(); it != third.end(); it++) {
+        // iterator can't be cout
+        // the value of the iterator can be printed using dereference operator *
+        cout << *it << " ";
+    }
+```
+
+This for loop using the traditional (begin; condition; increment) parameters. Inside we use variable type iterator `it` as iteration pointer. NOTE that `it` is a pointer. Therefore, `it` can be placed in the beginning of `third` vector. Then as long as it has not reach the end of the address of the `third` vector, `it` will be incremented one place in the pointer.
+
+Since `it` is a pointer to print out the value in the address we need to use `*` or dereference operator in `cout << *it << " "` part of the code.
+
+But there is also another format of for loop which can directly refer to a Container type of object to be iterated according to the element type.
+```c++
+for (int& i : third) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+```
+Since the second for loop type is simpler it is more popular to use. However, there is one thing that must be noted when using this type of iterator. When using for loop iterator there are two type argument there are argument with reference operator `int& i` and the other is using value type argument `int i`. Thus the for loop above will become like this:
+```c++
+for (int i : third) {
+        cout << &i << " ";
+        cout << i << " ";
+    }
+```
+However, when both for loop iterators are run the result will be different:
+```c++
+0x227db1b2760 100 0x227db1b2764 100 0x227db1b2768 100 0x227db1b276c 100
+0x2fc6dffc34 100 0x2fc6dffc34 100 0x2fc6dffc34 100 0x2fc6dffc34 100
+```
+As we know third vector consist of four ints with value all 100. But the address of those ints are different. The result above on the top is for loop with argument type with reference operator `int& i : third` and the bottom is the argument is just `int i : third`.
+
+The top result have address that changing for each value of 100, while the bottom the address pointers are constant. The top address pointers are separated exactly 4 bytes apart which consistent with the size of one int value. Thus, I am confident to suggest that this is the address pointer which each value of 100 in the third vector is located in memory.
+
+Meanwhile, in the bottom result I can say which address the pointer referred to in this case.
+
+Thus it will be a best practice when using for loop iterator to use the pointer variable as referenced operator `int& i : third` to ensure we can access the pointer for each value.
+
