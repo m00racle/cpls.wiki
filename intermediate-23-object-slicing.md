@@ -29,18 +29,20 @@ using std::endl;
 class Base {
     public:
         int start = 5;
+        int result = start++;
 
         virtual void Print() {
-            cout << "the number: " << start << endl;
+            cout << "the number: " << result << endl;
         }
 };
 
 class Derived : public Base {
     public:
         int end = 6; // <- this variable is only located in Derived
-    
+        int result = start + end;
+
         void Print() {
-            cout << "the number: " << start + end << endl;
+            cout << "the number: " << result << endl;
         }
 };
 
@@ -61,12 +63,14 @@ int main() {
 }
 
 /* RESULT:
-$ ./main
 output from d: 
-the number: 11 
+the number: 12 
 output from b: 
-the number: 5  
+the number: 5 
  */
 ```
-From the output we can see that the output from d which is the sum of start and end differs from the output of b which only be the start, despite the fact b is a copy of d.
+From the output we can see that the output from d which is the result of start and end differs from the output of b which the result variable be the start incremented by one, despite the fact b is a copy of d. 
 
+Note in this case Print() function is back to the Base's Print() function which we will talk about more later.
+
+## Slicing By Using Base Values
