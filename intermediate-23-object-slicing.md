@@ -201,3 +201,282 @@ Also this is the one factor that make Object Slicing dangerous. In a long compli
 It is not just direct inheritance that makes ACCIDENTAL object slicing bug take place. There also the risk arise from passing argument of derived type on superclass type parameter. This will be discussed in the next section.
 
 ## Object Slicing by Passing Argument
+Now when we call a function and pass argument to it, there are two possible process follows:
+1. The argument is being copied to the parameter variable.
+1. The parameter uses reference type or pointer type which it will reference to the same address as the argument passed to it.
+
+We will first look at passing argument as value which will be copied to the parameter variable. Form this passage we can make hypothesis since it involving copying then most likely the same effect of Object Slicing will apply to it. Here is the code:
+
+### Source Code 4:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        
+        string result = "Base class";
+
+        virtual void Print() { // 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+};
+
+void Print_out(Base a) {
+    cout << "Printed from function Print_out: \n";
+    a.Print();
+}
+
+int main() {
+    Derived d;
+    
+    Print_out(d); 
+
+    cout << "Printed using Derived class Print function: \n";
+    
+    d.Print();
+    
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+Printed from function Print_out:
+the position: Base class
+Printed using Derived class Print function: 
+the position: Derived class 
+ */
+```
+Source code 4 is simplified from previous source code. It only print out Base class or Derived class based on the value of variable called result in each class.
+
+As expected the run result of the Print_out function stil print Base class. Meaning in this case Object Slicing applies.
+
+## Passing Reference as Argument
+Thus by relevance if we pass reference type as argument to Print_out function the Object Slicing should not work since it does not involve any copying to parameter variable. It will run the content of the reference address which in this case Derived type object. 
+
+### Source Code 5:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        
+        string result = "Base class";
+
+        void Print() { // <- no longer virtual 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        
+        string result = "Derived class";
+
+        void Print() {
+            cout << "the position: " << result << endl;
+        }
+};
+
+void Print_out(Base& a) {
+    cout << "Printed from function Print_out: \n";
+    a.Print();
+}
+
+int main() {
+    Derived d;
+    
+    Print_out(d); //<- pass d but it will be referenced by Base& which has reference operator &
+
+    cout << "Printed using Derived class Print function: \n";
+    
+    d.Print();
+    
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+Printed from function Print_out:
+the position: Base class
+Printed using Derived class Print function: 
+the position: Derived class
+ */
+```
+But wait, in Source Code 5 the run result is still the same as in Source Code 4. Meaning even as we are using reference type parameter for Print_out function: 
+```c++
+void Print_out(Base& a) 
+```
+The Object Slicing still affecting this source code but how? We are using reference thus it should not involving any copying argument to parameter variable.
+
+The answer is in the Classes:
+```c++
+class Base {
+    public:
+        
+        string result = "Base class";
+
+        void Print() { // <- no longer virtual 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        
+        string result = "Derived class";
+
+        void Print() {
+            cout << "the position: " << result << endl;
+        }
+};
+```
+In this Source Code 5 the classes are a bit different. The Print function in Base class is not a virtual function. Thus in the Derived class the Print function is not labelled override. 
+
+Although without the virtual and override keywords in Source Code 2 the normal Derived type object Print function as long as not copied to Base type object will still print Derived class result, in this case since this is not virtual then it is not override. 
+
+Let's modify it.
+
+## Solution Passing Reference as Argument
+Looks like the main factor on why the reference parameter function still failed to avoid Object Slicing process is because the Base class Print function is not virtual. Now let's make Base class print function virtual and Derived class Print function override it:
+
+### Source Code 6:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+};
+
+void Print_out(Base& a) {
+    cout << "Printed from function Print_out: \n";
+    a.Print();
+}
+
+int main() {
+    Derived d;
+    
+    Print_out(d); //<- pass d but it will be referenced by Base& which has reference operator &
+
+    cout << "Printed using Derived class Print function: \n";
+    
+    d.Print();
+    
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+Printed from function Print_out:
+the position: Derived class
+Printed using Derived class Print function: 
+the position: Derived class
+ */
+```
+This time we manage to avoid Object Slicing affecting the print outputs. Both output from Print_out function which use referenced type parameter, and Derived class Print function output the same thing: Derived class.
+
+Using the same analogy, the pointer type parameter should give the same output. We will look into it in the next section.
+
+## Passing Pointer Type as Argument
+This time we will modify the source code 7 to simplify the process. We only need the output of Print_out function to find out which Print function (from Base or from Derived class) is used:
+
+### Source Code 7:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+};
+
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    cout << "Printed from function Print_out: \n";
+    a->Print(); // <- because using parameter we use -> to access class member function
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+Printed from function Print_out: 
+the position: Derived class
+ */
+```
+As expected from the pointer type argument passed the Object Slicing is avoided in this Source Code 7. The output shows that the output of Print_out function comes from Derived class Print not from the Base class.
+
+Thus, I can conclude when using Virtual super class function which is overriden in Sub Class, we can use the pattern of function that uses Super Class pointer or Super Class reference types parameter to avoid Object Slicing.
+
+## Use Virtual Clone to Supress Copying
+<!-- TODO: continue this  form the Notepad and GitHub issues.-->
