@@ -15,3 +15,58 @@ More subtly, object slicing can likewise occur when an object of a subclass type
 
 We will look at each scenario to demonstratrate what really happen.
 
+## Slicing Derived Variables
+When derived (sub) class add another variable as class member then it will be sliced whenever the derived class is being copied to the base class:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        int start = 5;
+
+        virtual void Print() {
+            cout << "the number: " << start << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        int end = 6; // <- this variable is only located in Derived
+    
+        void Print() {
+            cout << "the number: " << start + end << endl;
+        }
+};
+
+int main() {
+    // instantiate Derived type object
+    Derived d;
+
+    // copy the Derived type object to Base type object
+    Base b = d;
+
+    // now compare the print out put form b and d:
+    cout << "output from d: \n";
+    d.Print();
+    cout << "output from b: \n";
+    b.Print();
+    
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+output from d: 
+the number: 11 
+output from b: 
+the number: 5  
+ */
+```
+From the output we can see that the output from d which is the sum of start and end differs from the output of b which only be the start, despite the fact b is a copy of d.
+
