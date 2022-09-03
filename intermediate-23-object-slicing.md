@@ -479,4 +479,118 @@ As expected from the pointer type argument passed the Object Slicing is avoided 
 Thus, I can conclude when using Virtual super class function which is overriden in Sub Class, we can use the pattern of function that uses Super Class pointer or Super Class reference types parameter to avoid Object Slicing.
 
 ## Use Virtual Clone to Supress Copying
-<!-- TODO: continue this  form the Notepad and GitHub issues.-->
+<!-- : continue this  form the Notepad and GitHub issues.-->
+Okay after seeing all the previous source code above, it is easy why Object Slicing might be a potential cause of a bug. 
+One thing is this bug is not detected by linter nor compiler since the syntax and structure are accetable and valid. 
+However, this is where semantic bugs persist as their main characteristic is harder to catch by linter and compiler.
+
+The bug rooted in Object Slicing will be visible when the run result is not as we expected. 
+Using test will be essential if not the only way to catch this kind of error.
+
+We can see as the structure of calling a function is correct on Source Code 4 through 7. The only difference is what the type parameter involved. 
+
+This is also the main reason many function use referenced type parameters. 
+The part or objcet which call the function can pass its derived type of the type declared in parameter and still maintain the appropriate type without getting Object Slicing. 
+
+However, this is not iron clad solution since often in a big team many funcitons are made by different teams.
+There are chances that the fucntion does not put referenced type parameter instead using the copy variable as parameter.
+
+According to C++ Core Guidelines :
+
+* `C-67`: The Base class should SUPRESS COPYING and provide a VIRTUAL CLONE instead if copying is desired.
+
+<!-- : trial for the code for the clone -->
+### Source Code 8:
+```c++
+#include <iostream>
+#include <vector>
+#include <string>
+
+using std::cout;
+using std::endl;
+using std::string;
+using std::vector;
+
+class Base {
+    public:
+        string result = "Base Class";
+        virtual void Print() {
+            cout << "position: " << result << endl;
+        }
+
+        virtual Base* Clone() {
+            return new Base();
+        }
+};
+
+class Derived : public Base {
+    public:
+        string result = "Derived class";
+        void Print() override {
+            cout << "position: " << result << endl;
+        }
+        Base* Clone() override {
+            return new Derived();
+        }
+};
+
+int main() {
+    // initiate Derived class d
+    Derived d;
+    
+    // test the clone:
+    Base* b_clone = d.Clone();
+    cout << "using Clone of d result: ";
+    b_clone->Print(); // use -> since this is Base* pointer type
+
+    // test the copy
+    Base b_copy = d;
+    cout << "using copy of d result: ";
+    b_copy.Print(); // uses dot since this is copy 
+    return 0;
+}
+
+/* RESULT:
+source git:(main) ./main.out
+using Clone of d result: position: Derived class
+using copy of d result: position: Base Class
+*/
+```
+
+This however will result in dangling (loose) pointer. I need to do more research on this. 
+However, the fact that they use pointer means they need to return new object type Derived or Base depending on which class the Clone funciton is located.
+```c++
+virtual Base* Clone() {
+            return new Base();
+        }
+```
+This will create new pointer in object with Base type. However, when we instantiate object type Derived the Clone funtion will return something different:
+```c++
+Base* Clone() override {
+            return new Derived();
+        }
+```
+This function which Derived class member override the above function which Base class member.
+
+The main difference it returns new Derived object and put it into pointer referenced address. 
+
+This might be conflict here as the pointer set to having Base type but Derived is subclass of Base thus it is allowed?
+
+The result run as expected while b_clone result as Derived type while b_copy is Base type:
+```c++
+   // test the clone:
+    Base* b_clone = d.Clone();
+    cout << "using Clone of d result: ";
+    b_clone->Print(); // use -> since this is Base* pointer type
+
+    // test the copy
+    Base b_copy = d;
+    cout << "using copy of d result: ";
+    b_copy.Print(); // uses dot since this is copy 
+
+/* RESULT:
+source git:(main) ./main.out
+using Clone of d result: position: Derived class
+using copy of d result: position: Base Class
+*/
+```
