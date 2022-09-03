@@ -594,3 +594,223 @@ using Clone of d result: position: Derived class
 using copy of d result: position: Base Class
 */
 ```
+Now this is prevent copy and subtitute it with clone. However, what is the different with Source Code 7 above?
+
+My hypothesis is Source Code 7 use derived type d address as reference, thus whatever we modify variable Base* a it will affect d as well.
+
+## Comparison Source Code 7 and 8
+The main difference is in Source Code 8 it is the same as copying but maintaining the type of the copied object as Derived type. Meaning whatever we do to the b_clone object in Source Code 8 will not affect any variable in object d. Here is the proof:
+```c++
+#include <iostream>
+#include <vector>
+#include <string>
+
+using std::cout;
+using std::endl;
+using std::string;
+using std::vector;
+
+class Base {
+    public:
+        string result = "Base Class";
+        int numb = 1;
+        virtual void Print() {
+            cout << "position: " << result << endl;
+        }
+
+        virtual Base* Clone() {
+            return new Base();
+        }
+
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+};
+
+class Derived : public Base {
+    public:
+        string result = "Derived class";
+        int numb = 11;
+        void Print() override {
+            cout << "position: " << result << endl;
+        }
+        Base* Clone() override {
+            return new Derived();
+        }
+        void Incr() {numb++;}
+        void Print_num() {cout << "numb value in Derived: " << numb << endl;}
+};
+
+int main() {
+    // initiate Derived class d
+    Derived d;
+    
+    // test the clone:
+    Base* b_clone = d.Clone();
+    cout << "using Clone of d result: ";
+    b_clone->Print(); // use -> since this is Base* pointer type
+
+    // test the copy
+    Base b_copy = d;
+    cout << "using copy of d result: ";
+    b_copy.Print(); // uses dot since this is copy 
+
+    // test the clone pointer:
+    cout << "b_clone after incremented: \n";
+    b_clone->Incr();
+    b_clone->Print_num();
+    cout << "d numb value: \n";
+    d.Print_num();
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+using Clone of d result: position: Derived class
+using copy of d result: position: Base Class    
+b_clone after incremented:
+numb value in Derived: 12
+d numb value:
+numb value in Derived: 11
+ */
+```
+We add two more virtual functions in Base class:
+```c++
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+```
+This then overriden in Derived class as:
+```c++
+        void Incr() override {numb++;}
+        void Print_num() override {cout << "numb value in Derived: " << numb << endl;}
+```
+Basically those are fucntions to increment and print the numb variable. However as seen in the result of the modified Source Code 8 above the numb variable in b_clone is different to d's numb variable. Meaning b_clone is a copy of d but manage to maintain its type as Derived type instead, thus it manage to avoid Object Slicing.
+
+On the othe hand modified Source Code 7 gets us:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        int numb = 1;
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+};
+
+class Derived : public Base {
+    public:
+        int numb = 11;
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+};
+
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->numb++;
+    cout << "the numb: " << a->numb << endl;
+    cout << "Printed from function Print_out: \n";
+    a->Print(); // <- because using parameter we use -> to access class member function
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    cout << "d numb: " << d.numb << endl;
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+the numb: 2
+Printed from function Print_out: 
+the position: Derived class      
+d numb: 11
+ */
+```
+Well so far the conclusion is False the numb is 2 while in the d object the numb variable is still 11. Meaing no increment operation is done to it. 
+This is because int numb is a variable thus can't be virtual. I think if the base has virtual function that increment the numb variable it will be overriden by the Derived. Here is the case:
+```c++
+#include <iostream>
+#include <string>
+
+using std::cout;
+using std::getline;
+using std::string;
+using std::endl;
+
+class Base {
+    public:
+        int numb = 1;
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+};
+
+class Derived : public Base {
+    public:
+        int numb = 11;
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+
+        void Incr() override {numb++;}
+        void Print_num() override {cout << "numb value in Derived: " << numb << endl;}
+};
+
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    a->Print_num();
+    cout << "Printed from function Print_out: \n";
+    a->Print(); // <- because using parameter we use -> to access class member function
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    cout << "d numb: " << d.numb << endl;
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+numb value in Derived: 12
+Printed from function Print_out: 
+the position: Derived class
+d numb: 12
+ */
+```
+This time Base class has additional two function as class member:
+```c++
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+```
+This then overriden in Derived class as:
+```c++
+        void Incr() override {numb++;}
+        void Print_num() override {cout << "numb value in Derived: " << numb << endl;}
+```
+This making the in the Print_out function when a calls both functions above now it is will refer to the Derived type object. 
+
+This is the proof how dangerous pointer dangling is. We set *Base type but pass address which consist of Derived class. When we are careful we get what we want meaning we limit ourselves to use virtual functions that were overriden in Derived class to do things. However, if we make mistakes to call non virtual functions in Base Class then there will be semantic error due to Object Slicing.
+Again this semantic bug will not be detected by linter and compiler. Thus this is included to risk of object slicing which mostly happen due to accidental calls without checking if it is properly overriden or not.
