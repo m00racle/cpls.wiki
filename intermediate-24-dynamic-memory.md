@@ -222,6 +222,56 @@ It is confirmed few things:
 1. The delete of pointer p also does the same thing.
 1. The delete of pointer med and pointer p only delete the content of the address they pointed to, it did NOT DELETE THE POINTER ITSELF as proven it still has address value in it after the delete command in SOURCE CODE 3 RESULT.
 
+To emphasis more on reference, pointer and Memory leak as mentioned in points above, let's see what happen if I try to delete the content of address twice. Note: in this case I will maintain the reference between pointer p and pointer med. Let's see what happen if I deleted both without reassigning pointer p:
+### SOURCE CODE 4:
+```c++
+int main() {
+    // pointer
+    int* med;//<- this pointer is to validate the address to try avoid memory leak
+    
+    // data type, pointer, new, object
+    int* p = new int(1);
+    med = p;
+
+    // test
+    cout << "check the pointers data after copy p to med:\n";
+    cout << "pointer p: " << p << "\n";
+    cout << "pointer med: " << med << "\n";
+    cout << "content of p: " << *p << "\n";
+    cout << "content of med: " << *med << endl;
+
+   // NO RE-ASSINGING POINTER p HERE THUS MAINTAIN REFERENCE ON med and p into the same pointer
+
+    // delete to avoid MEMORY LEAK:
+    delete p;
+    delete med;
+    // test
+    cout << "check the pointers data after delete p and med:\n";
+    cout << "pointer p: " << p << "\n";
+    cout << "pointer med: " << med << "\n";
+    cout << "content of p: " << *p << "\n";
+    cout << "content of med: " << *med << endl;
+
+
+    return 0;
+}
+
+/* RESULT:
+$ ./main
+check the pointers data after copy p to med:
+pointer p: 0x1a750292740
+pointer med: 0x1a750292740
+content of p: 1
+content of med: 1
+ */
+```
+In the result of SOURCE CODE 4 RESULT test stopped on the when pointers data after copy p to med. This means after the delete of pointer med, the process stopped. 
+
+This is DANGEROUS since it means the process of the sytem stopped. The fact that no warning is pop up or compiler warnings open means this is a BUG. This is our first introduction on Dangling Pointer. 
+More on DANGLING POINTER in the next section.
+
+## D
+
 In the next section I will have another CASE STUDY from previous Intermediate 23 Object Slicing which I use function to AVOID object slicing. 
 This function required to pass argument of type Base pointer. Thus it has risk on two incident of reference and memory leak.
 
