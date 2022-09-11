@@ -270,9 +270,366 @@ In the result of SOURCE CODE 4 RESULT test stopped on the when pointers data aft
 This is DANGEROUS since it means the process of the sytem stopped. The fact that no warning is pop up or compiler warnings open means this is a BUG. This is our first introduction on Dangling Pointer. 
 More on DANGLING POINTER in the next section.
 
-## D
-
 In the next section I will have another CASE STUDY from previous Intermediate 23 Object Slicing which I use function to AVOID object slicing. 
 This function required to pass argument of type Base pointer. Thus it has risk on two incident of reference and memory leak.
 
 ## Case Study: Function with Dynamic Memory
+In the previous Intermediate 23: Object Slicing we have these code in SOURCE CODE 7:
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    cout << "Printed from function Print_out: \n";
+    a->Print(); // <- because using parameter we use -> to access class member function
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    
+    return 0;
+}
+```
+In this Object Slicing SOURCE CODE 7 we basically assign Base pointer type a into Derived type id (which is the sub class of Base class).
+This method manages to evade Object Slicing but at the same time it raising the risk of MEMORY LEAK. 
+This is because the pointer Base* a basically assigned a value of Derived type object. 
+However, after the process of the function is finished and the pointer return to the main function but the Base* a pointer address memory is still persist. 
+Remember when using pointer in Base* a is different with using reference Base& a. 
+In the later when the function is finished and return to main function, the content of address referenced by &a is cleared. 
+In the pointer this is not happening. 
+To prove this we need to modify the origina SOURCE CODE 7 a bit:
+### SOURCE CODE 5:
+```c++
+class Base {
+    public:
+        int numb = 1;
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+};
+
+class Derived : public Base {
+    public:
+        int numb = 11;
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+
+        void Incr() override {numb++;}
+        void Print_num() override {cout << "numb value in Derived: " << numb << endl;}
+};
+
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    // now delete a:
+    // delete a;
+
+    // test by creating new Base class memory allocation using pointer a to proof the deletion 
+    // only delete the content but not the pointer itsef:
+    cout << "\nafter reassigning pointer a: \n";
+    a = new Base();
+    a->Incr();
+    a->Print_num();
+    a->Print();
+    // test after delete:
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    // delete id;
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << d.numb << endl;
+
+    // pointer id:
+    cout << "pointer address: " << id << endl;
+    if (id) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    return 0;
+}
+
+/* RESULT:
+$ ./main.exe 
+Printed from function Print_out: 
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0xf5571ff790
+content inside
+
+after reassigning pointer a:
+numb value in Base: 2
+the position: Base class
+pointer address: 0x224641d2760
+content inside
+
+Printed from main function:
+d numb: 12
+pointer address: 0xf5571ff790
+content inside
+ */
+```
+As seen in this case the result shows that after reassigning pointer a and finish the whole function Print_out() and return to main function both addresses pointed by pointer a have not been cleared.
+This is prime example of most likely scenario on how MEMORY LEAK happens in code.
+
+The function calls scenario is most complicated step in C++ I guess.
+Many things can happen since most programmers tend to just follow the function input and output while the content of the function is not examined. 
+Besides, this is the main objective of a function as part of encapsulation method.
+
+Thus the main question is "Who's responsible to make sure that the memory are safely cleared when the function is finished its process?"
+
+The most logical answer is the function since most programmer have trust system that all programmers are having good intentions and enough skills to ensure safe coding.
+According to the example of delete pointer above in SOURCE CODE 2, I need to delete pointer after each assignment is over and prevent over delete since it will HALT the process since the pointer is pointed to null. 
+### SOURCE CODE 6:
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    // delete pointer a after first usage of running tyep Derived
+    delete a;
+
+    // test by creating new Base class memory allocation using pointer a to proof the deletion 
+    // only delete the content but not the pointer itsef:
+    cout << "\nafter reassigning pointer a: \n";
+    a = new Base();
+    a->Incr();
+    a->Print_num();
+    a->Print();
+    
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    delete a;
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << d.numb << endl;
+
+    // pointer id:
+    cout << "pointer address: " << id << endl;
+    if (id) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    return 0;
+}
+
+/* RESULT:
+$ ./main.exe
+Printed from function Print_out:
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0x908d9ffa60
+content inside
+ */
+```
+Unfortunately, this RESULTED the process HALT after first Print_out function test. Even the main function print test not executed.
+THIS IS BAD: there are no WARNING to this ERROR and the program is just HALT.
+
+This is something peculiar since the alternative to delete the pointer a in the end of the function will still left one address unattended by a pointer and stil has content in it.
+### SOURCE CODE 7:
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    // test by creating new Base class memory allocation using pointer a to proof the deletion 
+    // only delete the content but not the pointer itsef:
+    cout << "\nafter reassigning pointer a: \n";
+    a = new Base();
+    a->Incr();
+    a->Print_num();
+    a->Print();
+    
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    delete a;
+}
+
+/* 
+$ ./main.exe
+Printed from function Print_out:
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0x7cb2fffc30
+content inside
+
+after reassigning pointer a:
+numb value in Base: 2
+the position: Base class
+pointer address: 0x24d5d282760
+content inside
+
+Printed from main function:
+d numb: 12
+pointer address: 0x7cb2fffc30
+content inside
+ */
+```
+This method works well since all the test in Print_out() and main functions are working as intended. 
+However, the pointer before pointer a is re-assigned to the new Base() is not deleted. T
+Thus, it is still leave MEMORY LEAK after the whole ordeal is done.
+
+Thus, is it the best solution is making the caller put delete to the pointer content from main function?
+### SOURCE CODE 8:
+```c++
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    // delete id pointer
+    delete id;
+
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << d.numb << endl;
+
+    // pointer id:
+    cout << "pointer address: " << id << endl;
+    if (id) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    return 0;
+}
+
+/* RESULT:
+$ ./main.exe
+Printed from function Print_out:
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0x5fbfdffd80
+content inside
+
+after reassigning pointer a:
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0x226d37b27d0
+content inside
+ */
+```
+Unfortunately, this still leads to HALT since the reassinging of pointer a is HALTED.
+
+Maybe the reassigning of pointer a is a BAD IDEA. Let's see, I still think the delete and clearance of memory is the responsibility of the function not the caller thus:
+### SOURCE CODE 9:
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer address: " << a << endl;
+    if (a) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    delete a;
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << d.numb << endl;
+
+    // pointer id:
+    cout << "pointer address: " << id << endl;
+    if (id) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    Base* ib;
+
+    Print_out(ib);
+
+    return 0;
+}
+
+/* RESULT
+$ ./main.exe
+Printed from function Print_out:
+numb value in Derived: 12
+the position: Derived class
+pointer address: 0x276fbff970
+content inside
+ */
+```
+Unfortunately, the process is still HALT. 
+Thus, let's try the last resort. The clearance of the pointer is the responsibility of the caller:
+### SOURCE CODE 10:
+
+<!-- TODO: RESEARCH THIS -->
+The function with pointer as argument is a complicated matter. When we delete the pointer inside the function it will HALT even when we are not call it again and pass other pointer on it.
+
+If then we delete the pointer from the calling main function the it will HALT also. 
+
+I think this is because the scope of the functions are in different memory.
+
+Maybe when we pass pointer as argument as the function is finish its process its scope is destroyed including the HEAP which the pointer address data and pointer is located.
+
+I need more RESEARCH on how the pointer as arguments works? What is the Guidelines? 
+
+<!-- END OF TODO RESEARCH -->
