@@ -567,6 +567,8 @@ content inside
 ```
 Unfortunately, this still leads to HALT since the reassinging of pointer a is HALTED.
 
+```0x00007ffea3d2f613 in ntdll!RtlIsZeroMemory () from C:\WINDOWS\SYSTEM32\ntdll.dll```
+
 Maybe the reassigning of pointer a is a BAD IDEA. Let's see, I still think the delete and clearance of memory is the responsibility of the function not the caller thus:
 ### SOURCE CODE 9:
 ```c++
@@ -618,18 +620,16 @@ content inside
  */
 ```
 Unfortunately, the process is still HALT. 
-Thus, let's try the last resort. The clearance of the pointer is the responsibility of the caller:
-### SOURCE CODE 10:
+```0x00007ffea3d2f613 in ntdll!RtlIsZeroMemory () from C:\WINDOWS\SYSTEM32\ntdll.dll```
 
-<!-- TODO: RESEARCH THIS -->
-The function with pointer as argument is a complicated matter. When we delete the pointer inside the function it will HALT even when we are not call it again and pass other pointer on it.
+Thus, I need to be careful when deciding whether a pointer target can be deleted or not since this will lead to HALT due to NULL POINTER exception.
 
-If then we delete the pointer from the calling main function the it will HALT also. 
+Look, maybe we need to see this case from different perspective. When a program is done with no exception, then all the memeing will be wiped by the kernel. Same thing happen When a function is done thus it's scope will be deleted.
 
-I think this is because the scope of the functions are in different memory.
+This is proven when I try to delete pointer id while function Print_out is already finished I still being flag with NULL POINTER exception in the runtime. 
+Meaning delete pointer is not always a good move to make when the program can be finished.
+In this case the HEAP will be cleared by the KERNEL when the application hand over the control back to the OPERATING SYSTEM.
 
-Maybe when we pass pointer as argument as the function is finish its process its scope is destroyed including the HEAP which the pointer address data and pointer is located.
-
-I need more RESEARCH on how the pointer as arguments works? What is the Guidelines? 
-
-<!-- END OF TODO RESEARCH -->
+## Dangling Pointers
+Another aspect of the danger when it comes to Dynamic Memory is the opposite of MEMORY LEAK.
+It is called Dangling Pointers
