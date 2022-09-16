@@ -632,4 +632,42 @@ In this case the HEAP will be cleared by the KERNEL when the application hand ov
 
 ## Dangling Pointers
 Another aspect of the danger when it comes to Dynamic Memory is the opposite of MEMORY LEAK.
-It is called Dangling Pointers
+It is called Dangling Pointers which can result:
+* Accessing deleted pointer raises Runtime Error.
+* Results in data corruption and crashes or in our cases HALT.
+
+This is not always consistent for every runtime. 
+Maybe exception is not being catched or even detected but one thing for sure it will produce BUG.
+Here one demo:
+### SOURCE CODE 10:
+```c++
+/* 
+This is to demonstratrate simple dangling pointer case
+ */
+int main() {
+    int* p = new int(10); //declare int pointer p and define it in HEAP as int 10
+    delete p; // <- delete the content of address target of pointer p
+    cout << "the pointer address: " << &p << '\n';
+    cout << "the pointer target: " << p << '\n';
+    cout << "the content of target: " << *p << endl;
+    return 0;
+}
+
+/*RESULT:
+Test the pointer p:
+initial p target: 0x20975212800
+initial content of target: 10
+
+after delete p command:
+the pointer address: 0x8549dff7a0
+the pointer target: 0x20975212800
+the content of target: 1965115600
+*/ 
+```
+When I run this code on Windows Visual Studio Code I DON'T get RUNTIME ERROR. 
+Instead the RESULT of the program run is INVALID. 
+This is the example of CORRUPTED DATA in the program run. 
+
+The main point here is after the `delete p;` command the content of the address pointer by the pointer p is deleted. Thus that address will have empty content.
+This is what it is called DANGLING POINTER: pointer that points to an address with empty content. 
+
