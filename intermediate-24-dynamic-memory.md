@@ -671,3 +671,111 @@ This is the example of CORRUPTED DATA in the program run.
 The main point here is after the `delete p;` command the content of the address pointer by the pointer p is deleted. Thus that address will have empty content.
 This is what it is called DANGLING POINTER: pointer that points to an address with empty content. 
 
+## Bad Practice Using Dynamic Memory and Pointer
+Here is another risk when using dynamic pointer. This is related to the C++ Core Guidelines:
+
+* [F42](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#f42-return-a-t-to-indicate-a-position-only) : Return a `T*` to indicate a position (only)
+* [F43](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#f43-never-directly-or-indirectly-return-a-pointer-or-a-reference-to-a-local-object) : Never (directly or indirectly) return a pointer or a reference to a local object.
+
+Now I need to define what is local object is. When we assign a pointer a value inside a function and the return that pointer then it means we return a pointer that points to local object. The local object is the assigned object inside the function.
+
+Remember, when we return the pointer meaning the function is finished and then it will be cleared. Meaning the object assigned to the returned pointer also cleared. Thus the pointer will be a dangling pointer (points to empty object).
+
+Let's put this into practical example:
+### SOURCE CODE 11
+```c++
+int* WorstFunctionEver() {
+    int* f = new int(5);
+    return f;
+}
+
+void Set7(int* p) {
+    *p = 7;
+}
+/* 
+test using main function
+ */
+int main() {
+    int* p = WorstFunctionEver();
+    cout << "\ntest pointer p:\n";
+    cout << "value of p: " << *p << '\n';
+    cout << "target of p: " << p << '\n';
+    cout << "address of p: " << &p << endl;
+
+    Set7(p);
+    cout << "\ntest reinstate p:\n";
+    cout << "value of p: " << *p << '\n';
+    cout << "target of p: " << p << '\n';
+    cout << "address of p: " << &p << endl;
+
+    int* t = WorstFunctionEver();
+    cout << "\ntest pointer t:\n";
+    cout << "value of t: " << *t << '\n';
+    cout << "target of t: " << t << '\n';
+    cout << "address of t: " << &t << endl;
+    delete p;
+    delete t;
+    return 0;
+}
+```
+The WorstFunctionEver() should be unuseable but in reality it works just fine. 
+Despite its direct violation of returning pointer which assigned to local object in a function that is about to be deleted.
+
+However, the Guideline F43 is clearly implemented in the next code:
+### SOURCE CODE 12
+```c++
+int* Create8() {
+    int e = 8;
+    return &e;
+}
+
+void Set7(int* p) {
+    *p = 7;
+}
+/* 
+test using main function
+ */
+int main() {
+    int* p = Create8();
+    cout << "\ntest pointer p:\n";
+    cout << "value of p: " << *p << '\n';
+    cout << "target of p: " << p << '\n';
+    cout << "address of p: " << &p << endl;
+    
+    Set7(p);
+    cout << "\ntest reinstate p:\n";
+    cout << "value of p: " << *p << '\n';
+    cout << "target of p: " << p << '\n';
+    cout << "address of p: " << &p << endl;
+
+    int* t = Create8();
+    cout << "\ntest pointer t:\n";
+    cout << "value of t: " << *t << '\n';
+    cout << "target of t: " << t << '\n';
+    cout << "address of t: " << &t << endl;
+    delete p;
+    delete t;
+    return 0;
+}
+```
+When source code 12 is compiled it will invoke WARNING: address of stack memory associated with local variable 'e' returned [-Wreturn-stack-address].
+
+When the code is run the result is a BUG:
+```
+test pointer p:
+value of p: 0
+target of p: 0x1ec5dff704
+address of p: 0x1ec5dff740
+
+test reinstate p:
+value of p: 0
+target of p: 0x1ec5dff704
+address of p: 0x1ec5dff740
+
+test pointer t:
+value of t: 0
+target of t: 0x1ec5dff704
+address of t: 0x1ec5dff738
+```
+All the values are 0 for pointer p and t which is WRONG. 
+Plus the WARNING in the compile time it means this example gives the proof of BAD PRACTICE.
