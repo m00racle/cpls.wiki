@@ -126,6 +126,11 @@ return int
     cout << "p2 array 1st element: " << *p2[1] << endl;
     cout << "p3 array 1st element: " << p3[1] << endl;
     //delete[] p1; //<- since p1 is not allocated using new it can't be deleted!
+    //but the content of the p1 array is in HEAP;
+    for (int i=0; i<5; i++){
+        cout << "deleting p1's element no." << i << '\n';
+        delete p1[i]; //<- IT NEEDS TO BE DELETED!
+    }
 
     // now this is safer delete since I delete all HEAPs int(s) in p2
     for (int i=0; i < 5; i++) {
@@ -155,8 +160,13 @@ return int
 test multi dimensional array: 
 p1 array 1st element: 1
 p2 array 1st element: 5
-p3 array 1st element: 0xf9907ff710
+p3 array 1st element: 0x8150bff750
+deleting p1's element no.0
+deleting p1's element no.1
+deleting p1's element no.2
+deleting p1's element no.3
+deleting p1's element no.4
 p2 reassigned 3rd element: 5
  */
 ```
-<!-- TODO: WAITING FOR REVIEW -->
+Actually multi dimensional array is not the main point here. It can be build both by using pointer in the HEAP and references in STACK. All you need to know already presented in SOURCE CODE 2 above.
