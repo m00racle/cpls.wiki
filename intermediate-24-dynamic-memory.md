@@ -152,6 +152,7 @@ content of med: 20
 ```
 In the SOURCE CODE 2 after the `delete p` command the content of p and med is pointed to jibberish which looks like the overflow of the int. Then when pointer p is reassigned to value int 20 the med following it. This is maybe because the delete p command also delete med thus kept them together walking as reference pointer. 
 
+<!-- TODO: REVISE POINTER EXPLANATION STARTS FROM HERE   -->
 Let's proof this by shifting delete after p reassigning and then see the result after reassignment. After that I will delete both p and med:
 ### SOURCE CODE 3:
 ```c++
