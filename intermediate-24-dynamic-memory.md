@@ -413,8 +413,21 @@ Besides, this is the main objective of a function as part of encapsulation metho
 
 Thus the main question is "Who's responsible to make sure that the memory are safely cleared when the function is finished its process?"
 
-The most logical answer is the function since most programmer have trust system that all programmers are having good intentions and enough skills to ensure safe coding.
-According to the example of delete pointer above in SOURCE CODE 2, I need to delete pointer after each assignment is over and prevent over delete since it will HALT the process since the pointer is pointed to null. 
+THE ANSWER IS NO ONE!! 
+Why? Because you don't need to clear anything in this case!
+
+Remember in order to create a dynamic memory we need to use keyword `new` in the definition and assigning the pointer.
+Meanwhile in the SOURCE CODE 5:
+```c++ 
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+```
+Pay attention that pointer type Derived `id` is assigned to the address of object type Derived d using reference operator `&` on it.
+Consequently, this will make pinter `id` to point to `d` BUT `d` address is located in STACK and NOT IN HEAP.
+Therefore, when the program finished running or when a function scope is done used then the modern C++ garbage collector will clean the STACK.
+Thus, you don't have to (or to be EXACT MYUST NOT) delete pointer `id` in this case because it will invoke ERROR when you try to clear the content of STACK memory manually.
+
 ### SOURCE CODE 6:
 ```c++
 void Print_out(Base* a) {// <- use pointer Base type as parameter
