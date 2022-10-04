@@ -267,6 +267,14 @@ content of med: 1
  */
 ```
 In the result of SOURCE CODE 4 RESULT test stopped on the when pointers data after copy p to med. This means after the delete of pointer med, the process stopped. 
+This SIGNIT exception occurs because we attempted to delete already empty HEAP memory address.
+Remeber pointers med and p point to the same address : 
+```c++
+pointer p: 0x1a750292740
+pointer med: 0x1a750292740
+```
+Thus, when you delete p meaning you empty this address of its value, the med also points to empty HEAP memory address. 
+Then when we attempted to delete med, it invokes error because basically nothing there to delete.
 
 This is DANGEROUS since it means the process of the sytem stopped. The fact that no warning is pop up or compiler warnings open means this is a BUG. This is our first introduction on Dangling Pointer. 
 More on DANGLING POINTER in the next section.
