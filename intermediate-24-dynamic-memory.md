@@ -428,6 +428,243 @@ Consequently, this will make pinter `id` to point to `d` BUT `d` address is loca
 Therefore, when the program finished running or when a function scope is done used then the modern C++ garbage collector will clean the STACK.
 Thus, you don't have to (or to be EXACT MYUST NOT) delete pointer `id` in this case because it will invoke ERROR when you try to clear the content of STACK memory manually.
 
+Now in order to use `delete` syntax into a pointer we need to assign `Derived* id` pointer to an object of type Derived but located in HEAP memory.
+This is done by using `new` keyword as used in SOURCE CODE 6 below:
+
+### SOURCE CODE 6
+```C++
+#include <iostream>
+#include <string>
+
+using std::cout; using std::cin; using std::endl; using std::string;
+
+class Base {
+    public:
+        int numb = 1;
+        string result = "Base class";
+
+        virtual void Print() { 
+            cout << "the position: " << result << endl;
+        }
+
+        virtual void Incr() {numb++;}
+        virtual void Print_num() {cout << "numb value in Base: " << numb << endl;}
+};
+
+class Derived : public Base {
+    public:
+        int numb = 11;
+        string result = "Derived class";
+
+        void Print() override {
+            cout << "the position: " << result << endl;
+        }
+
+        void Incr() override {numb++;}
+        void Print_num() override {cout << "numb value in Derived: " << numb << endl;}
+};
+
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer a points to: " << a << endl;
+    cout << "pointer a address: " << &a << endl;
+    delete a; //<- test delete pointer content in function
+}
+
+int main() {
+    Derived* id = new Derived(); //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << id->numb << endl; //<- since we use id which is pointer the assignment now -> instead of .
+
+    // pointer id:
+    cout << "pointer id points to: " << id << endl;
+    cout << "pointer id address: " << &id << endl;
+    cout << "end of run" << endl;
+
+    return 0;
+}
+```
+The main differences between SOURCE CODE 5 and 6 are the simplification of ommiting pointer a re-assignment and checking if content is inside.
+However, the most important changes is this part:
+```c++
+int main() {
+    Derived* id = new Derived(); //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << id->numb << endl;
+```
+Here we use `new Derived()` for assignment for pointer `id`. Also as `id` is a pointer to access data in Derived we CAN'T use dot (`.`) operator, instead it uses `->` operator.
+
+Now the question who supposedly resopnsible for cleaning the pointer content becomes essential in SOURCE CODE 6 above.
+In SOURCE CODE 6 above I gave example that clearing on called function still works when the function returns nothing (void).
+As seen this is working in the result of the run:
+```c++
+/* RESULT SOURCE CODE 6:
+Printed from function Print_out:
+numb value in Derived: 12
+the position: Derived class
+pointer a points to: 0x27d3de82800
+pointer a address: 0x97c81ffa40
+
+Printed from main function:
+d numb: -17891602
+pointer id points to: 0x27d3de82800
+pointer id address: 0x97c81ffaa0
+end of run
+ */
+```
+As seen here when function Print_out(Base* a) is done it ended with `delete a;` command which cleared the content of the HEAP memory pointed by `pointer a` and `pointer id` as the `d numb` value returns not and integer value intended. Meaning the object type Derived was already deleted from the HEAP memory.
+
+So is this means it is the responsibility of the called function to delete the content of the HEAP memory once the process is done as long as it returns void? Well NOT REALLY, since this will rising another problem. 
+Our example was a small chunk of code, imagine a complex code which a lot of different programmer wrote the sections. 
+When one programmer wrote Print_out(Base* a) function and another wrote main() function this scenarion in SOURCE CODE 7 could occurs:
+
+### SOURCE CODE 7
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer a points to: " << a << endl;
+    cout << "pointer a address: " << &a << endl;
+    delete a;
+}
+
+int main() {
+    Derived* id = new Derived(); //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << id->numb << endl;
+
+    // pointer id:
+    cout << "pointer id points to: " << id << endl;
+    cout << "pointer id address: " << &id << endl;
+    // delete the HEAP content of id:
+    delete id;
+    cout << "end of run" << endl;
+
+    return 0;
+}
+```
+I only put the part which involving Print_out(Base* a) function and main() function.
+The problem here is the programmer of the main() function also thinks he must cleared the pointer id content in HEAP memory.
+Thus, he execute the `delete id;` command and this lead to ERROR since it tried to delete a content that was already being deleted.
+
+WARNING: There are no default method to check if a pointer (content) has been deleted or not!!
+
+This might not be in the Guidelines but in my opinion the best method is designate the responsibility to clear the content of pointer to the function that called Print_out(Base* a) function.
+In other word, in this case the responsibility to delete pointer content falls to the main() function. 
+The main reason is to avoid error like what happen in SOURCE CODE 7 above!
+
+The other reason is more important: as seen in both SOURCE CODE 5 and 6 above pointer can either points locations (addresses) in STACK and HEAP. 
+However, on which case the pointer points to an address in STACK memory like in SOURCE CODE 5 above, the method in SOURCE CODE 6 will be problematic as seen in SOURCE CODE 8.
+
+### SOURCE CODE 8
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer a points to: " << a << endl;
+    cout << "pointer a address: " << &a << endl;
+    delete a;
+}
+
+int main() {
+    Derived d;
+    Derived* id = &d; //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    // delete id;
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << d.numb << endl;
+
+    // pointer id:
+    cout << "pointer address: " << id << endl;
+    if (id) {
+        cout << "content inside"<< endl;
+    } else { cout << "content empty" << endl;}
+
+    return 0;
+}
+```
+The code in SOURCE CODE 8 will invoke ERROR as mentioned in the explanation in SOURCE CODE 5: you can't delete content in STACK which pointed by pointer.
+
+Thus it make sense to put the responsibility to delete pointer content to main() function since the programmer knows best which memory the pointer created points to (STACK or HEAP) and take appropriate action afterwards. 
+
+Here is the example on the implementation:
+### SOURCE CODE 9
+```c++
+void Print_out(Base* a) {// <- use pointer Base type as parameter
+    a->Incr();
+    cout << "Printed from function Print_out: \n";
+    a->Print_num();
+    
+    a->Print(); // <- because using parameter we use -> to access class member function
+
+    // print the a inners of a pointer
+    cout << "pointer a points to: " << a << endl;
+    cout << "pointer a address: " << &a << endl;
+}
+
+int main() {
+    Derived* id = new Derived(); //initiate id as Derived pointer type object
+
+    Print_out(id); // <- pass id into Print_out function.
+    
+    cout << "\nPrinted from main function: \n";
+    cout << "d numb: " << id->numb << endl;
+
+    // pointer id:
+    cout << "pointer id points to: " << id << endl;
+    cout << "pointer id address: " << &id << endl;
+    // delete the HEAP content of id:
+    delete id;
+    cout << "end of run" << endl;
+
+    return 0;
+}
+```
+In SOURCE CODE 9 the programmer assign pointer id to Derived type object in HEAP memory as the `new` keyword used here.
+Thus the main() function then take the appropriate action of deleting the content of pointer id which also delete content of pointer a.
+
+Thus, this run with no ERROR:
+```c++
+/* RESULT SOURCE CODE 9:
+Printed from function Print_out: 
+numb value in Derived: 12
+the position: Derived class
+pointer a points to: 0x2be35f12800
+pointer a address: 0xe8b67ffc40
+
+Printed from main function:
+d numb: 12
+pointer id points to: 0x2be35f12800
+pointer id address: 0xe8b67ffcb0
+end of run
+ */
+```
 
 ## Dangling Pointers
 Another aspect of the danger when it comes to Dynamic Memory is the opposite of MEMORY LEAK.
